@@ -17,39 +17,28 @@ import edu.wpi.first.math.geometry.Rotation3d;
 public class QuestNavSubsystem extends SubsystemBase {
 
     QuestNav questNav = new QuestNav();
-    
-    public QuestNavSubsystem() {
-        questNav.onConnected(() ->
-            System.out.println("Quest connected!")
-        );
-        questNav.onDisconnected(() ->
-            DriverStation.reportWarning("Quest disconnected!", false)
-        );
-        questNav.onTrackingAcquired(() ->
-            System.out.println("Quest tracking acquired!")
-        );
-        questNav.onTrackingLost(() ->
-            DriverStation.reportWarning("Quest tracking lost!", false)
-        );
-        questNav.onLowBattery(20, level ->
-            DriverStation.reportWarning("Quest battery low: " + level + "%", false)
-        );
-        questNav.onCommandSuccess(response ->
-            System.out.println("Command succeeded: " + response.getCommandId())
-        );
-        questNav.onCommandFailure(response ->
-            DriverStation.reportError("Command failed: " + response.getErrorMessage(), false)
-        );
+    CommandSwerveDrivetrain drivetrain;
+
+    public QuestNavSubsystem(CommandSwerveDrivetrain drivetrain) {
+        double num = 10;
+        this.drivetrain = drivetrain;
+
+        questNav.onConnected(() -> System.out.println("Quest connected!"));
+        questNav.onDisconnected(() -> DriverStation.reportWarning("Quest disconnected!", false));
+        questNav.onTrackingAcquired(() -> System.out.println("Quest tracking acquired!"));
+        questNav.onTrackingLost(() -> DriverStation.reportWarning("Quest tracking lost!", false));
+        questNav.onLowBattery(20, level -> DriverStation.reportWarning("Quest battery low: " + level + "%", false));
+        questNav.onCommandSuccess(response -> System.out.println("Command succeeded: " + response.getCommandId()));
+        questNav.onCommandFailure(
+                response -> DriverStation.reportError("Command failed: " + response.getErrorMessage(), false));
     }
 
-    CommandSwerveDrivetrain swerveDrivetrain = TunerConstants.createDrivetrain();
     QuestNavConstants questConstants = new QuestNavConstants();
-     
-    Matrix<N3, N1> QUESTNAV_STD_DEVS =
-        VecBuilder.fill(
-            0.02,        // X position trust (20 mm)
-            0.02,        // Y position trust (20 mm)
-            0.0872665);  // Rotation trust (5 degrees)
+
+    Matrix<N3, N1> QUESTNAV_STD_DEVS = VecBuilder.fill(
+            0.02, // X position trust (20 mm)
+            0.02, // Y position trust (20 mm)
+            0.0872665); // Rotation trust (5 degrees)
 
     @Override
     public void periodic() {
@@ -71,9 +60,13 @@ public class QuestNavSubsystem extends SubsystemBase {
                 // You can put some sort of filtering here if you would like!
 
                 // Add the measurement to our estimator
-                swerveDrivetrain.addVisionMeasurement(robotPose.toPose2d(), timestamp, QUESTNAV_STD_DEVS);
+                drivetrain.addVisionMeasurement(robotPose.toPose2d(), timestamp, QUESTNAV_STD_DEVS);
             }
         }
+    }
+
+    public void resetPose() {
+        questNav.setPose(Pose3d.kZero);
     }
 
 }

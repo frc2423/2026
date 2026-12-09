@@ -29,10 +29,9 @@ import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import frc.robot.generated.TunerConstants;
 import frc.robot.generated.PoseTransformUtils;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
-
+import frc.robot.subsystems.QuestNavSubsystem;
 import frc.robot.subsystems.Vision;
 import frc.robot.telemetry.Telemetry;
-
 
 public class RobotContainer {
         private double MaxSpeed = TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top
@@ -56,6 +55,7 @@ public class RobotContainer {
         public final CommandXboxController shooterTuningController = new CommandXboxController(2);
 
         public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
+        private final QuestNavSubsystem questnav = new QuestNavSubsystem(drivetrain);
 
         private final SwerveRequest.FieldCentricFacingAngle driveFacing = new SwerveRequest.FieldCentricFacingAngle()
                         .withHeadingPID(10, 0, 0);
@@ -64,7 +64,7 @@ public class RobotContainer {
         private Supplier<Pose2d> currentPose;
 
         // @Logged
-        public final Vision vision = new Vision(currentPose);
+        // public final Vision vision = new Vision(currentPose);
 
         private final Telemetry logger = new Telemetry(MaxSpeed);
 
@@ -132,10 +132,12 @@ public class RobotContainer {
 
         private void configureDriveControllerBindings() {
                 // reset the field-centric heading on left bumper press
-                driverController.start().onTrue(drivetrain.runOnce(() -> drivetrain.seedFieldCentric()));
+                driverController.start().onTrue(drivetrain.runOnce(() -> {
+                        drivetrain.seedFieldCentric();
+                        questnav.resetPose();        
+                }));
 
         }
-
 
         private void configureOperatorControllerBindings() {
 
