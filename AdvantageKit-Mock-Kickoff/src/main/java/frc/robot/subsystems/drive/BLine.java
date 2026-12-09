@@ -97,7 +97,7 @@ public class BLine {
     return followCommand2;
   }
 
-  private Command followCommandOdometryTest() {
+  public Command followCommandOdometryTest() {
     Path forwardAndBack =
         new Path(
             new Path.Waypoint(new Translation2d(0.0, 0.0), Rotation2d.fromDegrees(0)),
