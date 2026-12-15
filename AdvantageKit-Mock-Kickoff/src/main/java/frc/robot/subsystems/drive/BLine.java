@@ -19,7 +19,7 @@ public class BLine {
     this.drive = drive;
 
     Path.setDefaultGlobalConstraints(
-        new Path.DefaultGlobalConstraints(4.5, 12.0, 540, 860, 0.03, 2.0, 0.2)); // 540, 860,
+        new Path.DefaultGlobalConstraints(1.0, 4.0, 540, 860, 0.01, 2.0, 0.2)); // 540, 860,
     pathBuilder =
         new FollowPath.Builder(
             drive,

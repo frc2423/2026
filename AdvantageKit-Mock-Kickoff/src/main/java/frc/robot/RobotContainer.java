@@ -162,15 +162,8 @@ public class RobotContainer {
     // Reset gyro to 0° when B button is pressed
     controller
         .b()
-        .onTrue(
-            Commands.runOnce(
-                    () ->
-                        drive.setPose(
-                            new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)),
-                    drive)
-                .ignoringDisable(true));
+        .onTrue(Commands.runOnce(() -> drive.setPose(Pose2d.kZero), drive).ignoringDisable(true));
   }
-
   /**
    * Use this to pass the autonomous command to the main {@link Robot} class.
    *
